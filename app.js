@@ -313,6 +313,7 @@ const addToQueue = (track, btnElement) => {
     renderQueue();
 
     if (btnElement) {
+        btnElement.blur();
         btnElement.innerText = '✓';
         btnElement.classList.add('added');
         setTimeout(() => {
