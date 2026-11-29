@@ -473,12 +473,14 @@ const playPrevTrack = () => {
 // --- MEDIA SESSION ---
 const setupMediaSession = (track) => {
     if ('mediaSession' in navigator) {
+        const logoUrl = new URL('assets/images/RVR_logo.jpg', window.location.href).href;
+
         navigator.mediaSession.metadata = new MediaMetadata({
             title: track.title,
             artist: track.artist,
             album: 'Red Velvet Records',
             artwork: [
-                { src: 'assets/images/RVR_logo.png', sizes: '512x512', type: 'image/png' }
+                { src: logoUrl, sizes: '512x512', type: 'image/jpeg' }
             ]
         });
 
