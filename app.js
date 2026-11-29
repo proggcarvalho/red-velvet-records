@@ -124,11 +124,11 @@ const renderCatalog = (catalogTracks) => {
         const formatTitle = track.title.replace(/(\(.*?\))/g, '<span class="feat-text">$1</span>');
 
         li.innerHTML = `
-            <span class="cat-title">${formatTitle}</span>
-            <div class="cat-right">
+            <div class="cat-left">
+                <span class="cat-title">${formatTitle}</span>
                 <span class="cat-credits">${track.credits}</span>
-                <button class="btn-add-queue" title="Adicionar à fila">+ Q</button>
             </div>
+            <button class="btn-add-queue" title="Adicionar à fila">+ Q</button>
         `;
 
         // Clicar na linha toca a música normalmente
