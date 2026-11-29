@@ -4,14 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RED VELVET RECORDS</title>
-    <link rel="stylesheet" href="style.css?v=10">
+    <link rel="stylesheet" href="style.css?v=15">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <!-- Ícone do separador (Favicon) -->
+    <link rel="icon" type="image/png" href="assets/images/RVR_logo.png">
+
+    <!-- Ícone quando adicionas ao Ecrã Principal no iPhone -->
+    <link rel="apple-touch-icon" href="assets/images/RVR_logo.png">
+
+    <!-- Modo App (abre sem barra de endereço no iOS) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RED VELVET">
+    <meta name="theme-color" content="#e3e1d9">
 </head>
 <body>
     <header>
         <div class="logo">RED VELVET <span>RECORDS</span></div>
         <nav class="filters">
-            <button id="tab-artists" class="filter-btn active">Artists</button>
+            <button id="tab-home" class="filter-btn active">Home</button>
+            <button id="tab-artists" class="filter-btn">Crew</button>
             <button id="tab-catalog" class="filter-btn">Catalog</button>
         </nav>
         <div class="socials">
@@ -22,22 +35,46 @@
 
     <main>
         <!-- Fundo dinâmico da imagem do artista -->
-        <div id="artist-bg" class="artist-bg"></div>
+        <div id="artist-bg" class="artist-bg" style="opacity: 0;"></div>
 
-        <!-- ABA 1: ARTISTAS -->
-        <section id="view-artists" class="artist-container">
+        <!-- ABA 1: HOME (RÁDIO + LATEST DROP) -->
+        <section id="view-home" class="home-container">
+            <!-- Rádio Red Velvet -->
+            <div class="radio-box">
+                <div class="radio-top">
+                    <span class="live-badge"><span class="live-dot"></span> RVR RADIO // LIVE ARCHIVE</span>
+                    <span id="radio-status">STANDBY</span>
+                </div>
+
+                <canvas id="audio-visualizer"></canvas>
+
+                <div class="radio-bottom">
+                    <button id="btn-tune-in" class="btn-tune-in">► TUNE IN // SHUFFLE ALL</button>
+                    <div class="radio-now-playing" id="radio-now-playing">PRONTO PARA DISPARAR AS SESSÕES</div>
+                </div>
+            </div>
+
+            <!-- Latest Drop -->
+            <div class="latest-drop-wrapper">
+                <div class="home-section-label">LATEST DROP // EM DESTAQUE</div>
+                <div id="latest-drop-card" class="latest-drop-card">
+                    <!-- Preenchido automaticamente pelo JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 2: CREW (Antiga Artists) -->
+        <section id="view-artists" class="artist-container hidden">
             <div id="artist-list" class="artist-list"></div>
         </section>
 
-        <!-- ABA 2: CATÁLOGO -->
+        <!-- ABA 3: CATÁLOGO -->
         <section id="view-catalog" class="catalog-container hidden">
             <div class="catalog-header">
                 <h2>Complete Archive</h2>
                 <p>33 home-produced tracks.</p>
             </div>
-            <ul id="catalog-list" class="catalog-list">
-                <!-- O JS vai cuspir as músicas aqui -->
-            </ul>
+            <ul id="catalog-list" class="catalog-list"></ul>
         </section>
     </main>
 
@@ -48,7 +85,7 @@
             <p id="track-artist">Red Velvet Records</p>
         </div>
         <div class="player-controls">
-            <button id="play-pause" class="play-btn">►</button>
+            <button id="play-pause" class="play-btn">►&#xFE0E;</button>
             <div class="progress-container">
                 <div class="progress-bar"></div>
             </div>
@@ -62,32 +99,73 @@
     <div id="full-player" class="full-player">
         <div class="full-player-header">
             <button id="close-player" class="btn-icon">▼</button>
-            <span>A TOCAR AGORA</span>
-            <button class="btn-icon">⋮</button>
+            <div class="player-mode-switch">
+                <button id="btn-mode-cover" class="mode-pill active">COVER</button>
+                <button id="btn-mode-tape" class="mode-pill">TAPE</button>
+            </div>
+            <button id="btn-open-queue" class="mode-pill">QUEUE</button>
         </div>
-        
-        <div class="full-player-cover">
+
+        <!-- VISTA 1: CAPA BRUTALISTA -->
+        <div id="view-cover-art" class="full-player-cover">
             <div class="cover-art-text">
                 RED VELVET<br><span style="color: var(--red-velvet);">RECORDS</span>
             </div>
         </div>
-        
+
+        <!-- VISTA 2: STUDIO TAPE DECK -->
+        <div id="view-tape-deck" class="full-player-tape hidden">
+            <div class="tape-top-bar">
+                <span>RVR-90 // STUDIO MASTER</span>
+                <span id="tape-bpm">BPM: --</span>
+            </div>
+
+            <div class="tape-reels">
+                <div class="reel" id="reel-left">
+                    <div class="reel-core"></div>
+                </div>
+                <div class="tape-window">
+                    <div class="tape-strip"></div>
+                </div>
+                <div class="reel" id="reel-right">
+                    <div class="reel-core"></div>
+                </div>
+            </div>
+
+            <div class="tape-time-display">
+                <span id="time-current">00:00</span> / <span id="time-duration">00:00</span>
+            </div>
+
+            <p id="tape-notes" class="tape-notes">Home-produced archive session.</p>
+        </div>
+
         <div class="full-player-info">
             <h2 id="full-track-name">Seleciona uma faixa...</h2>
             <p id="full-track-artist">Red Velvet Records</p>
         </div>
-        
+
         <div class="progress-container full-progress-container">
             <div class="progress-bar full-progress-bar"></div>
         </div>
-        
+
         <div class="full-player-controls">
+            <button id="btn-shuffle" class="mode-pill">SHUF</button>
             <button id="full-prev" class="btn-control">⏮&#xFE0E;</button>
-            <button id="full-play-pause" class="play-btn full-play-btn">❚❚</button>
+            <button id="full-play-pause" class="play-btn full-play-btn">►&#xFE0E;</button>
             <button id="full-next" class="btn-control">⏭&#xFE0E;</button>
+            <span class="queue-count-badge" id="queue-counter">1/1</span>
+        </div>
+
+        <!-- GAVETA DA QUEUE (FILA DE ESPERA) -->
+        <div id="queue-drawer" class="queue-drawer">
+            <div class="queue-header">
+                <span>UP NEXT // QUEUE</span>
+                <button id="btn-close-queue" class="btn-icon">✕</button>
+            </div>
+            <ul id="queue-list" class="queue-list"></ul>
         </div>
     </div>
 
-    <script src="app.js?v=10"></script>
+    <script src="app.js?v=15"></script>
 </body>
 </html>
