@@ -149,6 +149,11 @@ const renderCatalog = (catalogTracks) => {
 
         catalogList.appendChild(li);
     });
+    const catCount = document.querySelector('.catalog-header p');
+    if (catCount) catCount.innerText = `${catalogTracks.length} home-produced tracks.`;
+
+    const homeCount = document.querySelector('.home-meta-strip span');
+    if (homeCount) homeCount.innerText = `${catalogTracks.length} TRACKS // LEIRIA`;
 };
 
 // --- RENDERIZAR HOME (RÁDIO + LATEST DROP) ---

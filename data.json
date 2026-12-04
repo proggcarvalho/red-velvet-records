@@ -175,6 +175,17 @@
       "title": "Ela passa (feat nwooyygbrl)",
       "credits": "PROD. GONGUEIRO",
       "file": "assets/audio/ela_passa.mp3"
+    },
+    {
+      "title": "WaWa (feat nwooyygbrl)",
+      "credits": "Prod. Gongueiro",
+      "file": "assets/audio/wawa.mp3"
+    },
+    {
+      "title": "RainForest (feat nwooyygbrl)",
+      "credits": "Prod. Gongueiro",
+      "file": "assets/audio/rainforest.mp3",
+      "latest": true
     }
   ]
 }
