@@ -1161,3 +1161,61 @@ header {
         box-shadow: 2px 2px 0px var(--ink-black);
     }
 }
+
+/* === DESTAQUE DOS BOTÕES DE QUEUE + AVISO RÁPIDO === */
+.btn-add-queue:active,
+.mode-pill:active {
+    background: var(--ink-black);
+    color: var(--bg-paper);
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px var(--ink-black);
+}
+
+.btn-add-queue.added {
+    background: var(--red-velvet) !important;
+    color: var(--bg-paper) !important;
+    border-color: var(--ink-black) !important;
+    box-shadow: 0px 0px 0px var(--ink-black) !important;
+    animation: queuePop 0.25s ease;
+}
+
+@keyframes queuePop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.18); }
+    100% { transform: scale(1); }
+}
+
+#btn-open-queue.has-items {
+    background: var(--red-velvet);
+    color: var(--bg-paper);
+    border-color: var(--ink-black);
+}
+
+.queue-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 95px;
+    transform: translate(-50%, 16px);
+    background: var(--ink-black);
+    color: var(--bg-paper);
+    border: 2px solid var(--red-velvet);
+    box-shadow: 4px 4px 0px var(--red-velvet);
+    padding: 10px 16px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    max-width: 88vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 300;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.queue-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}

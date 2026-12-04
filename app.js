@@ -1,5 +1,10 @@
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
 let currentAudio = new Audio();
-currentAudio.crossOrigin = 'anonymous';
+if (!isIOS) currentAudio.crossOrigin = 'anonymous';
+if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
+
 let isPlaying = false;
 let isShuffle = false;
 let appData = {};
@@ -15,6 +20,7 @@ let audioCtx = null;
 let analyser = null;
 let dataArray = null;
 let visualizerInitialized = false;
+let toastTimeout = null;
 
 const formatTime = (secs) => {
     if (!secs || isNaN(secs)) return '00:00';
@@ -131,12 +137,10 @@ const renderCatalog = (catalogTracks) => {
             <button class="btn-add-queue" title="Adicionar à fila">+ Q</button>
         `;
 
-        // Clicar na linha toca a música normalmente
         li.addEventListener('click', () => {
             playFromPlaylist(catalogPlaylist, index);
         });
 
-        // Clicar no "+ Q" adiciona à fila sem interromper o que está a tocar
         const addBtn = li.querySelector('.btn-add-queue');
         addBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -147,7 +151,7 @@ const renderCatalog = (catalogTracks) => {
     });
 };
 
-// --- RENDERIZAR HOME (RÁDIO + LATEST DROP + CRATE) ---
+// --- RENDERIZAR HOME (RÁDIO + LATEST DROP) ---
 const renderHome = (catalogTracks) => {
     if (!catalogTracks || catalogTracks.length === 0) return;
 
@@ -161,14 +165,7 @@ const renderHome = (catalogTracks) => {
             notes: track.notes || 'Home-produced archive session.'
         }));
 
-    // 1. Marquee com nomes reais das faixas
-    const marqueeTrack = document.getElementById('marquee-track');
-    if (marqueeTrack) {
-        const text = fullCatalog.slice(0, 10).map(t => t.title).join('  •  ');
-        marqueeTrack.innerText = `${text}  •  ${text}  •  `;
-    }
-
-    // 2. Botão TUNE IN // SHUFFLE ALL
+    // 1. Botão TUNE IN // SHUFFLE ALL
     const btnTuneIn = document.getElementById('btn-tune-in');
     if (btnTuneIn) {
         btnTuneIn.addEventListener('click', () => {
@@ -184,7 +181,7 @@ const renderHome = (catalogTracks) => {
         });
     }
 
-    // 3. Latest Drop (usa uma faixa marcada com "latest": true ou a última do data.json)
+    // 2. Latest Drop (usa uma faixa marcada com "latest": true ou a última do data.json)
     const latestIdx = catalogTracks.findIndex(t => t.latest === true);
     const dropIndex = latestIdx !== -1 ? latestIdx : fullCatalog.length - 1;
     const dropTrack = fullCatalog[dropIndex];
@@ -195,7 +192,6 @@ const renderHome = (catalogTracks) => {
             <div class="latest-drop-meta">
                 <h3>${dropTrack.title}</h3>
                 <p>${dropTrack.artist}</p>
-                <div class="latest-drop-notes">${dropTrack.notes}</div>
             </div>
             <div class="latest-drop-actions">
                 <button id="btn-play-drop" class="btn-tune-in" style="box-shadow: 3px 3px 0px var(--ink-black); border-color: var(--ink-black);">► PLAY</button>
@@ -210,38 +206,13 @@ const renderHome = (catalogTracks) => {
         const btnQueueDrop = document.getElementById('btn-queue-drop');
         btnQueueDrop.addEventListener('click', () => addToQueue(dropTrack, btnQueueDrop));
     }
-
-    // 4. Studio Crate (3 faixas escolhidas à sorte excluindo o Latest Drop)
-    const crateGrid = document.getElementById('crate-grid');
-    if (crateGrid) {
-        crateGrid.innerHTML = '';
-        const pool = fullCatalog
-            .map((t, idx) => ({ track: t, idx }))
-            .filter(item => item.idx !== dropIndex);
-
-        for (let i = pool.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [pool[i], pool[j]] = [pool[j], pool[i]];
-        }
-
-        pool.slice(0, 3).forEach((item, pos) => {
-            const card = document.createElement('div');
-            card.classList.add('crate-card');
-            card.innerHTML = `
-                <div class="crate-card-tag">CRATE // 0${pos + 1}</div>
-                <div class="crate-card-title">${item.track.title}</div>
-                <div class="crate-card-credits">${item.track.artist}</div>
-            `;
-            card.addEventListener('click', () => {
-                playFromPlaylist(fullCatalog, item.idx);
-            });
-            crateGrid.appendChild(card);
-        });
-    }
 };
 
-// --- VISUALIZADOR DE ÁUDIO REAL (WEB AUDIO API) ---
+// --- VISUALIZADOR DE ÁUDIO (REAL NO PC / FLUIDO NO iOS SEM CORTAR SOM EM BACKGROUND) ---
 const setupAudioVisualizer = () => {
+    // Evita que o Safari no iOS corte o áudio ao bloquear o ecrã
+    if (isIOS) return;
+
     if (visualizerInitialized) {
         if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
         return;
@@ -268,6 +239,8 @@ const initVisualizerCanvas = () => {
     const canvas = document.getElementById('audio-visualizer');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    const bars = 28;
+    const simulatedBars = new Array(bars).fill(4);
 
     const draw = () => {
         requestAnimationFrame(draw);
@@ -280,11 +253,10 @@ const initVisualizerCanvas = () => {
         ctx.fillStyle = '#121212';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        const bars = 28;
         const gap = 4;
         const barWidth = (canvas.width - gap * (bars - 1)) / bars;
 
-        if (analyser && isPlaying) {
+        if (isPlaying && analyser) {
             analyser.getByteFrequencyData(dataArray);
             for (let i = 0; i < bars; i++) {
                 const value = dataArray[i] || 0;
@@ -293,6 +265,22 @@ const initVisualizerCanvas = () => {
                 const y = canvas.height - barHeight;
 
                 ctx.fillStyle = value > 165 ? '#8a1315' : '#e3e1d9';
+                ctx.fillRect(x, y, barWidth, barHeight);
+            }
+        } else if (isPlaying) {
+            const t = performance.now() * 0.006;
+            for (let i = 0; i < bars; i++) {
+                const weight = Math.max(0.18, 1 - (i / bars) * 0.82);
+                const wave = (Math.sin(t + i * 0.45) + 1) * 0.5;
+                const target = (wave * 0.65 + Math.random() * 0.35) * 235 * weight;
+                simulatedBars[i] += (target - simulatedBars[i]) * 0.25;
+
+                const value = simulatedBars[i];
+                const barHeight = Math.max(4, (value / 255) * (canvas.height - 16));
+                const x = i * (barWidth + gap);
+                const y = canvas.height - barHeight;
+
+                ctx.fillStyle = value > 145 ? '#8a1315' : '#e3e1d9';
                 ctx.fillRect(x, y, barWidth, barHeight);
             }
         } else {
@@ -308,9 +296,26 @@ const initVisualizerCanvas = () => {
 };
 
 // --- QUEUE & PLAYLIST ---
+const showQueueToast = (trackTitle) => {
+    let toast = document.getElementById('queue-toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'queue-toast';
+        toast.className = 'queue-toast';
+        document.body.appendChild(toast);
+    }
+
+    toast.innerText = `✓ NA QUEUE: ${trackTitle}`;
+    toast.classList.add('show');
+
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 1500);
+};
+
 const addToQueue = (track, btnElement) => {
     upNextQueue.push(track);
     renderQueue();
+    showQueueToast(track.title);
 
     if (btnElement) {
         btnElement.blur();
@@ -345,6 +350,7 @@ const renderQueue = () => {
 
     if (openQueueBtn) {
         openQueueBtn.innerText = upNextQueue.length > 0 ? `QUEUE (${upNextQueue.length})` : 'QUEUE';
+        openQueueBtn.classList.toggle('has-items', upNextQueue.length > 0);
     }
 
     if (upNextQueue.length === 0) {
@@ -532,6 +538,10 @@ const playTrack = () => {
         document.getElementById('full-play-pause').innerHTML = '❚❚';
         setReelsSpinning(true);
 
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.playbackState = 'playing';
+        }
+
         const radioStatus = document.getElementById('radio-status');
         if (radioStatus) radioStatus.innerText = 'ON AIR';
     }).catch(err => console.log("AutoPlay bloqueado:", err));
@@ -543,6 +553,10 @@ const pauseTrack = () => {
     document.getElementById('play-pause').innerHTML = '►\uFE0E';
     document.getElementById('full-play-pause').innerHTML = '►\uFE0E';
     setReelsSpinning(false);
+
+    if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = 'paused';
+    }
 
     const radioStatus = document.getElementById('radio-status');
     if (radioStatus) radioStatus.innerText = 'PAUSED';
