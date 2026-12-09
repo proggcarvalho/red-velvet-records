@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RVR // LRC SYNC</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #e3e1d9;
+            color: #1a1a1a;
+            font-family: 'Inter', system-ui, sans-serif;
+            padding: 24px;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            border-bottom: 3px solid #1a1a1a;
+            padding-bottom: 10px;
+            margin-bottom: 18px;
+        }
+        h1 span { background: #8a1315; color: #e3e1d9; padding: 2px 6px; }
+        .bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 14px;
+            border: 2px solid #1a1a1a;
+            background: #eceae2;
+        }
+        audio { flex: 1; min-width: 240px; height: 36px; }
+        button {
+            background: #1a1a1a;
+            color: #e3e1d9;
+            border: 2px solid #1a1a1a;
+            padding: 8px 14px;
+            font-weight: 900;
+            font-size: 12px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 2px 2px 0 #8a1315;
+        }
+        button:hover { background: #8a1315; }
+        button.secondary { background: transparent; color: #1a1a1a; box-shadow: 2px 2px 0 #1a1a1a; }
+        button.secondary.active { background: #8a1315; color: #e3e1d9; }
+        label { font-size: 11px; font-weight: 900; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+        input[type="number"] {
+            width: 74px;
+            padding: 5px;
+            border: 2px solid #1a1a1a;
+            background: #e3e1d9;
+            font-weight: 900;
+        }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        textarea {
+            width: 100%;
+            height: 360px;
+            padding: 12px;
+            border: 2px solid #1a1a1a;
+            background: #f5f3ec;
+            font-family: monospace;
+            font-size: 13px;
+            resize: vertical;
+        }
+        .sync-box {
+            height: 360px;
+            overflow-y: auto;
+            border: 3px solid #1a1a1a;
+            background: #1a1a1a;
+            color: #e3e1d9;
+            padding: 12px;
+        }
+        .line {
+            padding: 8px 10px;
+            border-left: 4px solid transparent;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            gap: 10px;
+            opacity: 0.45;
+        }
+        .line.done { opacity: 0.75; }
+        .line.current {
+            opacity: 1;
+            font-weight: 900;
+            background: rgba(138, 19, 21, 0.25);
+            border-left-color: #8a1315;
+        }
+        .ts { font-family: monospace; color: #ff6b6b; min-width: 78px; }
+        .keys {
+            margin: 12px 0 16px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #1a1a1a;
+            color: #e3e1d9;
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .keys kbd {
+            background: #8a1315;
+            padding: 2px 6px;
+            font-family: monospace;
+            margin-right: 4px;
+        }
+        .actions { display: flex; gap: 10px; margin-top: 12px; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <h1>RVR <span>LRC SYNC</span></h1>
+
+    <div class="bar">
+        <input type="file" id="audio-file" accept="audio/*">
+        <audio id="audio" controls></audio>
+    </div>
+
+    <div class="bar">
+        <label>
+            Offset (ms):
+            <input type="number" id="offset" value="-150" step="25">
+        </label>
+        <div style="display:flex; gap:6px;">
+            <button class="secondary speed-btn" data-speed="0.75">0.75x</button>
+            <button class="secondary speed-btn" data-speed="0.85">0.85x</button>
+            <button class="secondary speed-btn active" data-speed="1">1.0x</button>
+        </div>
+        <button id="btn-load">1. Carregar Letra →</button>
+        <button id="btn-restart" class="secondary">Recomeçar</button>
+    </div>
+
+    <div class="keys">
+        <span><kbd>ESPAÇO</kbd> Marcar linha atual</span>
+        <span><kbd>BACKSPACE</kbd> Desfazer + recuar 2s</span>
+        <span><kbd>←</kbd> Recuar 2s</span>
+        <span><kbd>P</kbd> Play / Pause</span>
+    </div>
+
+    <div class="grid">
+        <div>
+            <textarea id="raw-lyrics" placeholder="Cola aqui a letra do Bloco de Notas (uma barra por linha)..."></textarea>
+        </div>
+        <div>
+            <div id="sync-list" class="sync-box">
+                <div style="opacity:0.5; padding:10px;">Carrega o MP3, cola a letra à esquerda e clica em "1. Carregar Letra".</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button id="btn-download">Descarregar .LRC</button>
+        <button id="btn-copy" class="secondary">Copiar LRC</button>
+    </div>
+
+    <script>
+        const audio = document.getElementById('audio');
+        const fileInput = document.getElementById('audio-file');
+        const offsetInput = document.getElementById('offset');
+        const rawLyrics = document.getElementById('raw-lyrics');
+        const syncList = document.getElementById('sync-list');
+
+        let lines = [];
+        let cursor = 0;
+        let baseName = 'lyrics';
+
+        const formatTS = (sec) => {
+            const totalCs = Math.round(Math.max(0, sec) * 100);
+            const cs = String(totalCs % 100).padStart(2, '0');
+            const totalS = Math.floor(totalCs / 100);
+            const s = String(totalS % 60).padStart(2, '0');
+            const m = String(Math.floor(totalS / 60)).padStart(2, '0');
+            return `[${m}:${s}.${cs}]`;
+        };
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            audio.src = URL.createObjectURL(file);
+            baseName = file.name.replace(/\.[^/.]+$/, '');
+            fileInput.blur();
+        });
+
+        document.querySelectorAll('.speed-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                audio.playbackRate = parseFloat(btn.dataset.speed);
+                btn.blur();
+            });
+        });
+
+        const renderList = () => {
+            syncList.innerHTML = '';
+            lines.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'line' + (idx === cursor ? ' current' : item.time !== null ? ' done' : '');
+                div.innerHTML = `<span class="ts">${item.time !== null ? formatTS(item.time) : '[--:--.--]'}</span><span>${item.text}</span>`;
+                div.addEventListener('click', () => {
+                    cursor = idx;
+                    if (item.time !== null) audio.currentTime = Math.max(0, item.time - 1);
+                    renderList();
+                });
+                syncList.appendChild(div);
+            });
+            const activeEl = syncList.querySelector('.line.current');
+            if (activeEl) activeEl.scrollIntoView({ block: 'center', behavior: 'instant' });
+        };
+
+        const loadLyrics = () => {
+            lines = rawLyrics.value
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(Boolean)
+                .map(text => ({ text, time: null }));
+            cursor = 0;
+            renderList();
+        };
+
+        document.getElementById('btn-load').addEventListener('click', (e) => {
+            loadLyrics();
+            e.target.blur();
+        });
+
+        document.getElementById('btn-restart').addEventListener('click', (e) => {
+            lines.forEach(l => l.time = null);
+            cursor = 0;
+            audio.currentTime = 0;
+            renderList();
+            e.target.blur();
+        });
+
+        window.addEventListener('keydown', (e) => {
+            const tag = document.activeElement.tagName;
+            if (tag === 'TEXTAREA' || tag === 'INPUT') return;
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (e.repeat || lines.length === 0 || cursor >= lines.length) return;
+                const offsetSec = (parseFloat(offsetInput.value) || 0) / 1000;
+                lines[cursor].time = Math.max(0, audio.currentTime + offsetSec);
+                cursor++;
+                renderList();
+            } else if (e.code === 'Backspace') {
+                e.preventDefault();
+                if (cursor > 0) {
+                    cursor--;
+                    lines[cursor].time = null;
+                    audio.currentTime = Math.max(0, audio.currentTime - 2);
+                    renderList();
+                }
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                audio.currentTime = Math.max(0, audio.currentTime - 2);
+            } else if (e.code === 'KeyP') {
+                e.preventDefault();
+                audio.paused ? audio.play() : audio.pause();
+            }
+        });
+
+        const buildLRC = () => lines
+            .filter(l => l.time !== null)
+            .map(l => `${formatTS(l.time)} ${l.text}`)
+            .join('\n');
+
+        document.getElementById('btn-download').addEventListener('click', (e) => {
+            const blob = new Blob([buildLRC()], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${baseName}.lrc`;
+            a.click();
+            e.target.blur();
+        });
+
+        document.getElementById('btn-copy').addEventListener('click', (e) => {
+            navigator.clipboard.writeText(buildLRC());
+            e.target.innerText = 'Copiado ✓';
+            setTimeout(() => e.target.innerText = 'Copiar LRC', 1200);
+            e.target.blur();
+        });
+    </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">    <title>RED VELVET RECORDS</title>
-    <link rel="stylesheet" href="style.css?v=21">
+    <link rel="stylesheet" href="style.css?v=22">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
 
     <!-- Ícone do separador (Favicon) -->
@@ -109,7 +109,7 @@
             <button id="close-player" class="btn-icon">▼</button>
             <div class="player-mode-switch">
                 <button id="btn-mode-cover" class="mode-pill active">COVER</button>
-                <button id="btn-mode-tape" class="mode-pill">TAPE</button>
+                <button id="btn-mode-lyrics" class="mode-pill">LYRICS</button>
             </div>
             <button id="btn-open-queue" class="mode-pill">QUEUE</button>
         </div>
@@ -121,30 +121,9 @@
             </div>
         </div>
 
-        <!-- VISTA 2: STUDIO TAPE DECK -->
-        <div id="view-tape-deck" class="full-player-tape hidden">
-            <div class="tape-top-bar">
-                <span>RVR-90 // STUDIO MASTER</span>
-                <span id="tape-bpm">BPM: --</span>
-            </div>
-
-            <div class="tape-reels">
-                <div class="reel" id="reel-left">
-                    <div class="reel-core"></div>
-                </div>
-                <div class="tape-window">
-                    <div class="tape-strip"></div>
-                </div>
-                <div class="reel" id="reel-right">
-                    <div class="reel-core"></div>
-                </div>
-            </div>
-
-            <div class="tape-time-display">
-                <span id="time-current">00:00</span> / <span id="time-duration">00:00</span>
-            </div>
-
-            <p id="tape-notes" class="tape-notes">Home-produced archive session.</p>
+        <!-- VISTA 2: LYRICS SINCRONIZADAS -->
+        <div id="view-lyrics" class="full-player-lyrics hidden">
+            <div id="lyrics-content" class="lyrics-content"></div>
         </div>
 
         <div class="full-player-info">
@@ -174,6 +153,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=21"></script>
+    <script src="app.js?v=22"></script>
 </body>
 </html>
