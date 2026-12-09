@@ -533,7 +533,11 @@ const parseLRC = (text) => {
 
     const hasTiming = parsed.some(l => l.time !== null);
     if (hasTiming) {
-        return parsed.filter(l => l.time !== null).sort((a, b) => a.time - b.time);
+        const timed = parsed.filter(l => l.time !== null).sort((a, b) => a.time - b.time);
+        if (timed.length > 0 && timed[0].time > 1.5) {
+            timed.unshift({ time: 0, text: '• • •', isIntro: true });
+        }
+        return timed;
     }
     return parsed;
 };
@@ -561,7 +565,12 @@ const renderLyricsUI = (lines, emptyMessage = null) => {
         const p = document.createElement('p');
         p.classList.add('lyric-line');
         p.dataset.index = idx;
-        p.innerText = line.text;
+        if (line.isIntro) {
+            p.classList.add('lyric-intro');
+            p.innerHTML = '<span class="intro-dot"></span><span class="intro-dot"></span><span class="intro-dot"></span>';
+        } else {
+            p.innerText = line.text;
+        }
 
         if (line.time === null) {
             p.classList.add('static-line');
@@ -673,6 +682,7 @@ const playTrack = () => {
         isPlaying = true;
         document.getElementById('play-pause').innerHTML = '❚❚';
         document.getElementById('full-play-pause').innerHTML = '❚❚';
+        document.getElementById('view-lyrics')?.classList.add('is-playing');
 
         if ('mediaSession' in navigator) {
             navigator.mediaSession.playbackState = 'playing';
@@ -688,6 +698,7 @@ const pauseTrack = () => {
     isPlaying = false;
     document.getElementById('play-pause').innerHTML = '►\uFE0E';
     document.getElementById('full-play-pause').innerHTML = '►\uFE0E';
+    document.getElementById('view-lyrics')?.classList.remove('is-playing');
 
     if ('mediaSession' in navigator) {
         navigator.mediaSession.playbackState = 'paused';

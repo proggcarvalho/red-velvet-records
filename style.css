@@ -1220,16 +1220,16 @@ header {
     transform: translate(-50%, 0);
 }
 
-/* === VISTA 3: LYRICS SINCRONIZADAS === */
+/* === VISTA: LYRICS SINCRONIZADAS === */
 .full-player-lyrics {
     flex: 1;
     min-height: 0;
-    margin: 25px 0;
+    margin: 18px 0;
     background-color: var(--ink-black);
     color: var(--bg-paper);
     border: 4px solid var(--ink-black);
     box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.3);
-    padding: 0 24px;
+    padding: 0 20px;
     overflow-y: auto;
     position: relative;
     scrollbar-width: thin;
@@ -1239,18 +1239,18 @@ header {
 .lyrics-content {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    padding: 32% 0;
+    gap: 14px;
+    padding: 24% 0;
 }
 
 .lyric-line {
-    font-size: 20px;
+    font-size: 16px;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.35;
     text-transform: uppercase;
     color: rgba(227, 225, 217, 0.32);
-    padding-left: 14px;
-    border-left: 4px solid transparent;
+    padding-left: 12px;
+    border-left: 3px solid transparent;
     cursor: pointer;
     transition: color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
 }
@@ -1271,6 +1271,51 @@ header {
     cursor: default;
 }
 
+/* Indicador de intro instrumental (• • •) */
+.lyric-intro {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 22px;
+}
+
+.intro-dot {
+    width: 7px;
+    height: 7px;
+    background-color: rgba(227, 225, 217, 0.3);
+    display: inline-block;
+    transition: background-color 0.2s ease;
+}
+
+.lyric-intro.active .intro-dot {
+    background-color: var(--bg-paper);
+}
+
+.full-player-lyrics.is-playing .lyric-intro.active .intro-dot {
+    animation: introPulse 1.2s infinite ease-in-out;
+}
+
+.full-player-lyrics.is-playing .lyric-intro.active .intro-dot:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.full-player-lyrics.is-playing .lyric-intro.active .intro-dot:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes introPulse {
+    0%, 100% {
+        opacity: 0.3;
+        transform: scale(0.85);
+        background-color: var(--bg-paper);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+        background-color: var(--red-velvet);
+    }
+}
+
 .lyrics-empty {
     height: 100%;
     display: flex;
@@ -1289,12 +1334,17 @@ header {
 
 @media screen and (max-width: 768px) {
     .full-player-lyrics {
-        margin: 12px 0;
-        padding: 0 16px;
-        max-height: 40vh;
+        margin: 10px 0;
+        padding: 0 14px;
+        max-height: 34vh;
+    }
+
+    .lyrics-content {
+        gap: 12px;
+        padding: 20% 0;
     }
 
     .lyric-line {
-        font-size: 17px;
+        font-size: 14px;
     }
 }
