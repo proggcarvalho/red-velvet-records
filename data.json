@@ -124,7 +124,9 @@
     {
       "title": "X.A.N.A. (feat nwooyygbrl)",
       "credits": "Prod. Gongueiro",
-      "file": "assets/audio/nwooyygbrl_X.A.N.A.mp3"
+      "file": "assets/audio/nwooyygbrl_X.A.N.A.mp3",
+      "lyrics": "assets/lyrics/xana.lrc"
+
     },
     {
       "title": "Pierre_o_Som (feat gongueiro)",
@@ -169,17 +171,22 @@
     {
       "title": "Afrohouse (feat simão)",
       "credits": "PROD. GONGUEIRO",
-      "file": "assets/audio/afrohouse.mp3"
+      "file": "assets/audio/afrohouse.mp3",
+      "lyrics": "assets/lyrics/afrohouse.lrc"
+
     },
     {
       "title": "Ela passa (feat nwooyygbrl)",
       "credits": "PROD. GONGUEIRO",
-      "file": "assets/audio/ela_passa.mp3"
+      "file": "assets/audio/ela_passa.mp3",
+      "lyrics": "assets/lyrics/ela_passa.lrc"
+
     },
     {
       "title": "WaWa (feat nwooyygbrl)",
       "credits": "Prod. Gongueiro",
-      "file": "assets/audio/wawa.mp3"
+      "file": "assets/audio/wawa.mp3",
+      "lyrics": "assets/lyrics/wawa.lrc"
     },
     {
       "title": "RainForest (feat nwooyygbrl)",

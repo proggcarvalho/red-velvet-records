@@ -1240,7 +1240,7 @@ header {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 24% 0;
+    padding: 20px 0 40% 0;
 }
 
 .lyric-line {
@@ -1341,8 +1341,7 @@ header {
 
     .lyrics-content {
         gap: 12px;
-        padding: 20% 0;
-    }
+        padding: 16px 0 35% 0;    }
 
     .lyric-line {
         font-size: 14px;
